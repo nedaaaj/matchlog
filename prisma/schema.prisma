@@ -1,0 +1,38 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id           Int           @id @default(autoincrement())
+  email        String        @unique
+  passwordHash String
+  createdAt    DateTime      @default(now())
+  gameAccounts GameAccount[]
+}
+
+model GameAccount {
+  id       Int     @id @default(autoincrement())
+  game     String
+  nickname String
+  region   String
+  userId   Int
+  user     User    @relation(fields: [userId], references: [id])
+  matches  Match[]
+}
+
+model Match {
+  id            Int         @id @default(autoincrement())
+  character     String
+  result        String
+  kills         Int         @default(0)
+  deaths        Int         @default(0)
+  assists       Int         @default(0)
+  playedAt      DateTime    @default(now())
+  gameAccountId Int
+  gameAccount   GameAccount @relation(fields: [gameAccountId], references: [id])
+}
